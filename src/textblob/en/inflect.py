@@ -538,61 +538,7 @@ def pluralize(word: str, pos=NOUN, custom=None, classical=True) -> str:
     (e.g. where "matrix" pluralizes to "matrices" instead of "matrixes").
     The custom dictionary is for user-defined replacements.
     """
-
-    if custom is None:
-        custom = {}
-    if word in custom:
-        return custom[word]
-
-    # Recursion of genitives.
-    # Remove the apostrophe and any trailing -s,
-    # form the plural of the resultant noun, and then append an apostrophe (dog's -> dogs').
-    if word.endswith("'") or word.endswith("'s"):
-        owner = word.rstrip("'s")
-        owners = pluralize(owner, pos, custom, classical)
-        if owners.endswith("s"):
-            return owners + "'"
-        else:
-            return owners + "'s"
-
-    # Recursion of compound words
-    # (Postmasters General, mothers-in-law, Roman deities).
-    words = word.replace("-", " ").split(" ")
-    if len(words) > 1:
-        if (
-            words[1] == "general"
-            or words[1] == "General"
-            and words[0] not in plural_categories["general-generals"]
-        ):
-            return word.replace(words[0], pluralize(words[0], pos, custom, classical))
-        elif words[1] in plural_prepositions:
-            return word.replace(words[0], pluralize(words[0], pos, custom, classical))
-        else:
-            return word.replace(words[-1], pluralize(words[-1], pos, custom, classical))
-
-    # Only a very few number of adjectives inflect.
-    n = list(range(len(plural_rules)))
-    if pos.startswith(ADJECTIVE):
-        n = [0, 1]
-
-    # Apply pluralization rules.
-    for i in n:
-        ruleset = plural_rules[i]
-        for rule in ruleset:
-            suffix, inflection, category, classic = rule
-            # A general rule, or a classic rule in classical mode.
-            if category is None:
-                if not classic or (classic and classical):
-                    if suffix.search(word) is not None:
-                        return suffix.sub(inflection, word)
-            # A rule relating to a specific category of words.
-            if category is not None:
-                if word in plural_categories[category] and (
-                    not classic or (classic and classical)
-                ):
-                    if suffix.search(word) is not None:
-                        return suffix.sub(inflection, word)
-    return word
+    pass
 
 
 #### SINGULARIZE ###################################################################################

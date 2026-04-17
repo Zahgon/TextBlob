@@ -30,7 +30,7 @@ def lowerstrip(s: str, all=False):
     :param all: Remove all punctuation. If False, only removes punctuation from
         the ends of the string.
     """
-    return strip_punc(s.lower().strip(), all=all)
+    pass
 
 
 def tree2str(tree, concat=" "):
@@ -39,29 +39,16 @@ def tree2str(tree, concat=" "):
     For example:
         (NP a/DT beautiful/JJ new/JJ dashboard/NN) -> "a beautiful dashboard"
     """
-    return concat.join([word for (word, _) in tree])
+    pass
 
 
 def filter_insignificant(
     chunk, tag_suffixes: Iterable[str] = ("DT", "CC", "PRP$", "PRP")
 ):
     """Filter out insignificant (word, tag) tuples from a chunk of text."""
-    good: list[tuple[str, str]] = []
-    for word, tag in chunk:
-        ok = True
-        for suffix in tag_suffixes:
-            if tag.endswith(suffix):
-                ok = False
-                break
-        if ok:
-            good.append((word, tag))
-    return good
+    pass
 
 
 def is_filelike(obj):
     """Return whether ``obj`` is a file-like object."""
-    if not hasattr(obj, "read"):
-        return False
-    if not callable(obj.read):
-        return False
-    return True
+    pass

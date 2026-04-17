@@ -65,28 +65,11 @@ class ConllExtractor(BaseNPExtractor):
 
     def extract(self, text):
         """Return a list of noun phrases (strings) for body of text."""
-        sentences = nltk.tokenize.sent_tokenize(text)
-        noun_phrases = []
-        for sentence in sentences:
-            parsed = self._parse_sentence(sentence)
-            # Get the string representation of each subtree that is a
-            # noun phrase tree
-            phrases = [
-                _normalize_tags(filter_insignificant(each, self.INSIGNIFICANT_SUFFIXES))
-                for each in parsed
-                if isinstance(each, nltk.tree.Tree)
-                and each.label() == "NP"
-                and len(filter_insignificant(each)) >= 1
-                and _is_match(each, cfg=self.CFG)
-            ]
-            nps = [tree2str(phrase) for phrase in phrases]
-            noun_phrases.extend(nps)
-        return noun_phrases
+        pass
 
     def _parse_sentence(self, sentence):
         """Tag and parse a sentence (a plain, untagged string)."""
-        tagged = self.POS_TAGGER.tag(sentence)
-        return self.parser.parse(tagged)
+        pass
 
 
 class FastNPExtractor(BaseNPExtractor):
@@ -136,35 +119,11 @@ class FastNPExtractor(BaseNPExtractor):
 
     def _tokenize_sentence(self, sentence):
         """Split the sentence into single words/tokens"""
-        tokens = nltk.word_tokenize(sentence)
-        return tokens
+        pass
 
     def extract(self, text):
         """Return a list of noun phrases (strings) for body of text."""
-        if not self._trained:
-            self.train()
-        tokens = self._tokenize_sentence(text)
-        tagged = self.tagger.tag(tokens)
-        tags = _normalize_tags(tagged)
-        merge = True
-        while merge:
-            merge = False
-            for x in range(0, len(tags) - 1):
-                t1 = tags[x]
-                t2 = tags[x + 1]
-                key = t1[1], t2[1]
-                value = self.CFG.get(key, "")
-                if value:
-                    merge = True
-                    tags.pop(x)
-                    tags.pop(x)
-                    match = f"{t1[0]} {t2[0]}"
-                    pos = value
-                    tags.insert(x, (match, pos))
-                    break
-
-        matches = [t[0] for t in tags if t[1] in ["NNP", "NNI"]]
-        return matches
+        pass
 
 
 ### Utility methods ###
@@ -174,38 +133,9 @@ def _normalize_tags(chunk):
     """Normalize the corpus tags.
     ("NN", "NN-PL", "NNS") -> "NN"
     """
-    ret = []
-    for word, tag in chunk:
-        if tag == "NP-TL" or tag == "NP":
-            ret.append((word, "NNP"))
-            continue
-        if tag.endswith("-TL"):
-            ret.append((word, tag[:-3]))
-            continue
-        if tag.endswith("S"):
-            ret.append((word, tag[:-1]))
-            continue
-        ret.append((word, tag))
-    return ret
+    pass
 
 
 def _is_match(tagged_phrase, cfg):
     """Return whether or not a tagged phrases matches a context-free grammar."""
-    copy = list(tagged_phrase)  # A copy of the list
-    merge = True
-    while merge:
-        merge = False
-        for i in range(len(copy) - 1):
-            first, second = copy[i], copy[i + 1]
-            key = first[1], second[1]  # Tuple of tags e.g. ('NN', 'JJ')
-            value = cfg.get(key, None)
-            if value:
-                merge = True
-                copy.pop(i)
-                copy.pop(i)
-                match = f"{first[0]} {second[0]}"
-                pos = value
-                copy.insert(i, (match, pos))
-                break
-    match = any([t[1] in ("NNP", "NNI") for t in copy])
-    return match
+    pass

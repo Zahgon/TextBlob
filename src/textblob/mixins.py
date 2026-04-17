@@ -8,12 +8,7 @@ class ComparableMixin:
         raise NotImplementedError("Class must implement _cmpkey method")
 
     def _compare(self, other, method):
-        try:
-            return method(self._cmpkey(), other._cmpkey())
-        except (AttributeError, TypeError):
-            # _cmpkey not implemented, or return different type,
-            # so I can't compare with "other". Try the reverse comparison
-            return NotImplemented
+        pass
 
     def __lt__(self, other):
         return self._compare(other, lambda s, o: s < o)
@@ -38,10 +33,7 @@ class BlobComparableMixin(ComparableMixin):
     """Allow blob objects to be comparable with both strings and blobs."""
 
     def _compare(self, other, method):
-        if isinstance(other, (str, bytes)):
-            # Just compare with the other string
-            return method(self._cmpkey(), other)
-        return super()._compare(other, method)
+        pass
 
 
 class StringlikeMixin:
@@ -96,26 +88,26 @@ class StringlikeMixin:
         the index of the first occurrence of the substring argument sub in the
         sub-string given by [start:end].
         """
-        return self._strkey().find(sub, start, end)
+        pass
 
     def rfind(self, sub, start=0, end=sys.maxsize):
         """Behaves like the built-in str.rfind() method. Returns an integer,
         the index of the last (right-most) occurrence of the substring argument
         sub in the sub-sequence given by [start:end].
         """
-        return self._strkey().rfind(sub, start, end)
+        pass
 
     def index(self, sub, start=0, end=sys.maxsize):
         """Like blob.find() but raise ValueError when the substring
         is not found.
         """
-        return self._strkey().index(sub, start, end)
+        pass
 
     def rindex(self, sub, start=0, end=sys.maxsize):
         """Like blob.rfind() but raise ValueError when substring is not
         found.
         """
-        return self._strkey().rindex(sub, start, end)
+        pass
 
     def startswith(self, prefix, start=0, end=sys.maxsize):
         """Returns True if the blob starts with the given prefix."""
@@ -131,13 +123,13 @@ class StringlikeMixin:
 
     def title(self):
         """Returns a blob object with the text in title-case."""
-        return self.__class__(self._strkey().title())
+        pass
 
     def format(self, *args, **kwargs):
         """Perform a string formatting operation, like the built-in
         `str.format(*args, **kwargs)`. Returns a blob object.
         """
-        return self.__class__(self._strkey().format(*args, **kwargs))
+        pass
 
     def split(self, sep=None, maxsplit=sys.maxsize):
         """Behaves like the built-in str.split()."""

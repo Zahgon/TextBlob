@@ -94,7 +94,7 @@ def parse(s, *args, **kwargs):
 
 def parsetree(s, *args, **kwargs):
     """Returns a parsed Text from the given string."""
-    return Text(parse(str(s), *args, **kwargs))
+    pass
 
 
 def split(s, token=None):
@@ -115,19 +115,19 @@ def tag(s, tokenize=True, encoding="utf-8"):
 
 def suggest(w):
     """Returns a list of (word, confidence)-tuples of spelling corrections."""
-    return spelling.suggest(w)
+    pass
 
 
 def polarity(s, **kwargs):
     """Returns the sentence polarity (positive/negative) between -1.0 and 1.0."""
-    return sentiment(str(s), **kwargs)[0]
+    pass
 
 
 def subjectivity(s, **kwargs):
     """Returns the sentence subjectivity (objective/subjective) between 0.0 and 1.0."""
-    return sentiment(str(s), **kwargs)[1]
+    pass
 
 
 def positive(s, threshold=0.1, **kwargs):
     """Returns True if the given sentence has a positive sentiment (polarity >= threshold)."""
-    return polarity(str(s), **kwargs) >= threshold
+    pass

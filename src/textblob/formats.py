@@ -73,16 +73,12 @@ class DelimitedFormat(BaseFormat):
 
     def to_iterable(self):
         """Return an iterable object from the data."""
-        return self.data
+        pass
 
     @classmethod
     def detect(cls, stream):
         """Return True if stream is valid."""
-        try:
-            csv.Sniffer().sniff(stream, delimiters=cls.delimiter)
-            return True
-        except (csv.Error, TypeError):
-            return False
+        pass
 
 
 class CSV(DelimitedFormat):
@@ -121,16 +117,12 @@ class JSON(BaseFormat):
 
     def to_iterable(self):
         """Return an iterable object from the JSON data."""
-        return [(d["text"], d["label"]) for d in self.dict]
+        pass
 
     @classmethod
     def detect(cls, stream: str | bytes | bytearray):
         """Return True if stream is valid JSON."""
-        try:
-            json.loads(stream)
-            return True
-        except ValueError:
-            return False
+        pass
 
 
 _registry = OrderedDict(
@@ -147,19 +139,12 @@ def detect(fp, max_read=1024):
     formats. Return the format class that was detected. If no format is
     detected, return ``None``.
     """
-    if not is_filelike(fp):
-        return None
-    for Format in _registry.values():
-        if Format.detect(fp.read(max_read)):
-            fp.seek(0)
-            return Format
-        fp.seek(0)
-    return None
+    pass
 
 
 def get_registry():
     """Return a dictionary of registered formats."""
-    return _registry
+    pass
 
 
 def register(name, format_class):
@@ -168,4 +153,4 @@ def register(name, format_class):
     :param str name: The name that will be used to refer to the format, e.g. 'csv'
     :param type format_class: The format class to register.
     """
-    get_registry()[name] = format_class
+    pass

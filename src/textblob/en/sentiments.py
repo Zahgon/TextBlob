@@ -31,23 +31,12 @@ class PatternAnalyzer(BaseSentimentAnalyzer):
         """Return the sentiment as a named tuple of the form:
         ``Sentiment(polarity, subjectivity, [assessments])``.
         """
-        #: Return type declaration
-        if keep_assessments:
-            Sentiment = namedtuple(
-                "Sentiment", ["polarity", "subjectivity", "assessments"]
-            )
-            assessments = pattern_sentiment(text).assessments
-            polarity, subjectivity = pattern_sentiment(text)
-            return Sentiment(polarity, subjectivity, assessments)
-
-        else:
-            Sentiment = namedtuple("Sentiment", ["polarity", "subjectivity"])
-            return Sentiment(*pattern_sentiment(text))
+        pass
 
 
 def _default_feature_extractor(words):
     """Default feature extractor for the NaiveBayesAnalyzer."""
-    return dict((word, True) for word in words)
+    pass
 
 
 class NaiveBayesAnalyzer(BaseSentimentAnalyzer):
@@ -95,14 +84,4 @@ class NaiveBayesAnalyzer(BaseSentimentAnalyzer):
         """Return the sentiment as a named tuple of the form:
         ``Sentiment(classification, p_pos, p_neg)``
         """
-        # Lazily train the classifier
-        super().analyze(text)
-        tokens = word_tokenize(text, include_punc=False)
-        filtered = (t.lower() for t in tokens if len(t) >= 3)
-        feats = self.feature_extractor(filtered)
-        prob_dist = self._classifier.prob_classify(feats)
-        return self.RETURN_TYPE(
-            classification=prob_dist.max(),
-            p_pos=prob_dist.prob("pos"),
-            p_neg=prob_dist.prob("neg"),
-        )
+        pass

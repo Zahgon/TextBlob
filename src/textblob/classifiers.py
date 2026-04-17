@@ -66,14 +66,7 @@ def _get_words_from_dataset(dataset):
 
 
 def _get_document_tokens(document):
-    if isinstance(document, basestring):
-        tokens = set(
-            strip_punc(w, all=False)
-            for w in word_tokenize(document, include_punc=False)
-        )
-    else:
-        tokens = set(strip_punc(w, all=False) for w in document)
-    return tokens
+    pass
 
 
 def basic_extractor(document, train_set):
@@ -84,32 +77,14 @@ def basic_extractor(document, train_set):
     :param list train_set: Training data set, a list of tuples of the form
         ``(words, label)`` OR an iterable of strings.
     """
-
-    try:
-        el_zero = next(iter(train_set))  # Infer input from first element.
-    except StopIteration:
-        return {}
-    if isinstance(el_zero, basestring):
-        word_features = [w for w in chain([el_zero], train_set)]
-    else:
-        try:
-            assert isinstance(el_zero[0], basestring)
-            word_features = _get_words_from_dataset(chain([el_zero], train_set))
-        except Exception as error:
-            raise ValueError("train_set is probably malformed.") from error
-
-    tokens = _get_document_tokens(document)
-    features = dict((f"contains({word})", (word in tokens)) for word in word_features)
-    return features
+    pass
 
 
 def contains_extractor(document):
     """A basic document feature extractor that returns a dict of words that
     the document contains.
     """
-    tokens = _get_document_tokens(document)
-    features = dict((f"contains({w})", True) for w in tokens)
-    return features
+    pass
 
 
 ##### CLASSIFIERS #####
@@ -154,19 +129,7 @@ class BaseClassifier:
         """Reads a data file and returns an iterable that can be used
         as testing or training data.
         """
-        # Attempt to detect file format if "format" isn't specified
-        if not format:
-            format_class = formats.detect(dataset)
-            if not format_class:
-                raise FormatError(
-                    "Could not automatically detect format for the given data source."
-                )
-        else:
-            registry = formats.get_registry()
-            if format not in registry.keys():
-                raise ValueError(f"'{format}' format not supported.")
-            format_class = registry[format]
-        return format_class(dataset, **self.format_kwargs).to_iterable()
+        pass
 
     @cached_property
     def classifier(self):
@@ -225,12 +188,7 @@ class NLTKClassifier(BaseClassifier):
     @cached_property
     def classifier(self):
         """The classifier."""
-        try:
-            return self.train()
-        except AttributeError as error:  # nltk_class has not been defined
-            raise ValueError(
-                "NLTKClassifier must have a nltk_class variable that is not None."
-            ) from error
+        pass
 
     def train(self, *args, **kwargs):
         """Train the classifier with a labeled feature set and return
@@ -255,15 +213,14 @@ class NLTKClassifier(BaseClassifier):
 
     def labels(self):
         """Return an iterable of possible labels."""
-        return self.classifier.labels()
+        pass
 
     def classify(self, text):
         """Classifies the text.
 
         :param str text: A string of text.
         """
-        text_features = self.extract_features(text)
-        return self.classifier.classify(text_features)
+        pass
 
     def accuracy(self, test_set, format=None):
         """Compute the accuracy on a test set.
@@ -274,12 +231,7 @@ class NLTKClassifier(BaseClassifier):
             ``"csv"`` or ``"json"``. If ``None``, will attempt to detect the
             file format.
         """
-        if is_filelike(test_set):
-            test_data = self._read_data(test_set, format)
-        else:  # test_set is a list of tuples
-            test_data = test_set
-        test_features = [(self.extract_features(d), c) for d, c in test_data]
-        return nltk.classify.accuracy(self.classifier, test_features)
+        pass
 
     def update(self, new_data, *args, **kwargs):
         """Update the classifier with new training data and re-trains the
@@ -336,8 +288,7 @@ class NaiveBayesClassifier(NLTKClassifier):
 
         :rtype: nltk.probability.DictionaryProbDist
         """
-        text_features = self.extract_features(text)
-        return self.classifier.prob_classify(text_features)
+        pass
 
     def informative_features(self, *args, **kwargs):
         """Return the most informative features as a list of tuples of the
@@ -345,7 +296,7 @@ class NaiveBayesClassifier(NLTKClassifier):
 
         :rtype: list
         """
-        return self.classifier.most_informative_features(*args, **kwargs)
+        pass
 
     def show_informative_features(self, *args, **kwargs):
         """Displays a listing of the most informative features for this
@@ -353,7 +304,7 @@ class NaiveBayesClassifier(NLTKClassifier):
 
         :rtype: None
         """
-        return self.classifier.show_most_informative_features(*args, **kwargs)
+        pass
 
 
 class DecisionTreeClassifier(NLTKClassifier):
@@ -381,7 +332,7 @@ class DecisionTreeClassifier(NLTKClassifier):
 
         :rtype: str
         """
-        return self.classifier.pretty_format(*args, **kwargs)
+        pass
 
     # Backwards-compat
     pprint = pretty_format
@@ -392,7 +343,7 @@ class DecisionTreeClassifier(NLTKClassifier):
 
         :rtype: str
         """
-        return self.classifier.pseudocode(*args, **kwargs)
+        pass
 
 
 class PositiveNaiveBayesClassifier(NLTKClassifier):
@@ -529,5 +480,4 @@ class MaxEntClassifier(NLTKClassifier):
 
         :rtype: nltk.probability.DictionaryProbDist
         """
-        feats = self.extract_features(text)
-        return self.classifier.prob_classify(feats)
+        pass

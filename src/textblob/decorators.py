@@ -39,12 +39,4 @@ def requires_nltk_corpus(
     """Wraps a function that requires an NLTK corpus. If the corpus isn't found,
     raise a :exc:`MissingCorpusError`.
     """
-
-    @wraps(func)
-    def decorated(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        except LookupError as error:
-            raise MissingCorpusError() from error
-
-    return decorated
+    pass

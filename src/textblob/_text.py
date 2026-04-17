@@ -47,16 +47,7 @@ def decode_string(v, encoding="utf-8"):
 
 def encode_string(v, encoding="utf-8"):
     """Returns the given value as a Python byte string (if possible)."""
-    if isinstance(encoding, basestring):
-        encoding = ((encoding,),) + (("windows-1252",), ("utf-8", "ignore"))
-    if isinstance(v, str):
-        for e in encoding:
-            try:
-                return v.encode(*e)
-            except:
-                pass
-        return v
-    return str(v)
+    pass
 
 
 decode_utf8 = decode_string
@@ -64,11 +55,7 @@ encode_utf8 = encode_string
 
 
 def isnumeric(strg):
-    try:
-        float(strg)
-    except ValueError:
-        return False
-    return True
+    pass
 
 
 # --- LAZY DICTIONARY -------------------------------------------------------------------------------
@@ -131,7 +118,7 @@ class lazydict(dict):
         return self._lazy("pop", *args)
 
     def popitem(self, *args):
-        return self._lazy("popitem", *args)
+        pass
 
 
 class lazylist(list):
@@ -171,7 +158,7 @@ class lazylist(list):
         return self._lazy("extend", *args)
 
     def remove(self, *args):
-        return self._lazy("remove", *args)
+        pass
 
     def pop(self, *args):
         return self._lazy("pop", *args)
@@ -511,11 +498,11 @@ class Lexicon(lazydict):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     @property
     def language(self):
-        return self._language
+        pass
 
 
 # --- MORPHOLOGICAL RULES ---------------------------------------------------------------------------
@@ -560,7 +547,7 @@ class Morphology(lazylist, Rules):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     def load(self):
         # ["NN", "s", "fhassuf", "1", "NNS", "x"]
@@ -668,7 +655,7 @@ class Context(lazylist, Rules):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     def load(self):
         # ["VBD", "VB", "PREVTAG", "TO"]
@@ -771,7 +758,7 @@ class Entities(lazydict, Rules):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     def load(self):
         # ["Alexander", "the", "Great", "PERS"]
@@ -888,15 +875,15 @@ class Sentiment(lazydict):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     @property
     def language(self):
-        return self._language
+        pass
 
     @property
     def confidence(self):
-        return self._confidence
+        pass
 
     def load(self, path=None):
         """Loads the XML-file (with sentiment annotations) from the given path.
@@ -953,19 +940,7 @@ class Sentiment(lazydict):
         For example, the adjective "horrible" has id 193480 in WordNet:
         Sentiment.synset(193480, pos="JJ") => (-0.6, 1.0, 1.0).
         """
-        id = str(id).zfill(8)
-        if not id.startswith(("n-", "v-", "a-", "r-")):
-            if pos == NOUN:
-                id = "n-" + id
-            if pos == VERB:
-                id = "v-" + id
-            if pos == ADJECTIVE:
-                id = "a-" + id
-            if pos == ADVERB:
-                id = "r-" + id
-        if dict.__len__(self) == 0:
-            self.load()
-        return tuple(self._synsets.get(id, (0.0, 0.0))[:2])
+        pass
 
     def __call__(self, s, negation=True, **kwargs):
         """Returns a (polarity, subjectivity)-tuple for the given sentence,
@@ -1050,88 +1025,7 @@ class Sentiment(lazydict):
         where chunk is a list of successive words: a known word optionally
         preceded by a modifier ("very good") or a negation ("not good").
         """
-        if words is None:
-            words = []
-        a = []
-        m = None  # Preceding modifier (i.e., adverb or adjective).
-        n = None  # Preceding negation (e.g., "not beautiful").
-        for w, pos in words:
-            # Only assess known words, preferably by part-of-speech tag.
-            # Including unknown words (polarity 0.0 and subjectivity 0.0) lowers the average.
-            if w is None:
-                continue
-            if w in self and pos in self[w]:
-                p, s, i = self[w][pos]
-                # Known word not preceded by a modifier ("good").
-                if m is None:
-                    a.append(dict(w=[w], p=p, s=s, i=i, n=1, x=self.labeler.get(w)))
-                # Known word preceded by a modifier ("really good").
-                if m is not None:
-                    a[-1]["w"].append(w)
-                    a[-1]["p"] = max(-1.0, min(p * a[-1]["i"], +1.0))
-                    a[-1]["s"] = max(-1.0, min(s * a[-1]["i"], +1.0))
-                    a[-1]["i"] = i
-                    a[-1]["x"] = self.labeler.get(w)
-                # Known word preceded by a negation ("not really good").
-                if n is not None:
-                    a[-1]["w"].insert(0, n)
-                    a[-1]["i"] = 1.0 / a[-1]["i"]
-                    a[-1]["n"] = -1
-                # Known word may be a negation.
-                # Known word may be modifying the next word (i.e., it is a known adverb).
-                m = None
-                n = None
-                if (
-                    pos
-                    and pos in self.modifiers
-                    or any(map(self[w].__contains__, self.modifiers))
-                ):
-                    m = (w, pos)
-                if negation and w in self.negations:
-                    n = w
-            else:
-                # Unknown word may be a negation ("not good").
-                if negation and w in self.negations:
-                    n = w
-                # Unknown word. Retain negation across small words ("not a good").
-                elif n and len(w.strip("'")) > 1:
-                    n = None
-                # Unknown word may be a negation preceded by a modifier ("really not good").
-                if (
-                    n is not None
-                    and m is not None
-                    and (pos in self.modifiers or self.modifier(m[0]))
-                ):
-                    a[-1]["w"].append(n)
-                    a[-1]["n"] = -1
-                    n = None
-                # Unknown word. Retain modifier across small words ("really is a good").
-                elif m and len(w) > 2:
-                    m = None
-                # Exclamation marks boost previous word.
-                if w == "!" and len(a) > 0:
-                    a[-1]["w"].append("!")
-                    a[-1]["p"] = max(-1.0, min(a[-1]["p"] * 1.25, +1.0))
-                # Exclamation marks in parentheses indicate sarcasm.
-                if w == "(!)":
-                    a.append(dict(w=[w], p=0.0, s=1.0, i=1.0, n=1, x=IRONY))
-                # EMOTICONS: {("grin", +1.0): set((":-D", ":D"))}
-                if (
-                    w.isalpha() is False and len(w) <= 5 and w not in PUNCTUATION
-                ):  # speedup
-                    for (_type, p), e in EMOTICONS.items():
-                        if w in map(lambda e: e.lower(), e):
-                            a.append(dict(w=[w], p=p, s=1.0, i=1.0, n=1, x=MOOD))
-                            break
-        for i in range(len(a)):
-            w = a[i]["w"]
-            p = a[i]["p"]
-            s = a[i]["s"]
-            n = a[i]["n"]
-            x = a[i]["x"]
-            # "not good" = slightly bad, "not bad" = slightly good.
-            a[i] = (w, p * -0.5 if n < 0 else p, s, x)
-        return a
+        pass
 
     def annotate(
         self, word, pos=None, polarity=0.0, subjectivity=0.0, intensity=1.0, label=None
@@ -1626,11 +1520,11 @@ class Spelling(lazydict):
 
     @property
     def path(self):
-        return self._path
+        pass
 
     @property
     def language(self):
-        return self._language
+        pass
 
     @classmethod
     def train(cls, s, path="spelling.txt"):
@@ -1648,54 +1542,18 @@ class Spelling(lazydict):
 
     def _edit1(self, w):
         """Returns a set of words with edit distance 1 from the given word."""
-        # Of all spelling errors, 80% is covered by edit distance 1.
-        # Edit distance 1 = one character deleted, swapped, replaced or inserted.
-        split = [(w[:i], w[i:]) for i in range(len(w) + 1)]
-        delete, transpose, replace, insert = (
-            [a + b[1:] for a, b in split if b],
-            [a + b[1] + b[0] + b[2:] for a, b in split if len(b) > 1],
-            [a + c + b[1:] for a, b in split for c in Spelling.ALPHA if b],
-            [a + c + b[0:] for a, b in split for c in Spelling.ALPHA],
-        )
-        return set(delete + transpose + replace + insert)
+        pass
 
     def _edit2(self, w):
         """Returns a set of words with edit distance 2 from the given word"""
-        # Of all spelling errors, 99% is covered by edit distance 2.
-        # Only keep candidates that are actually known words (20% speedup).
-        return set(e2 for e1 in self._edit1(w) for e2 in self._edit1(e1) if e2 in self)
+        pass
 
     def _known(self, words=None):
         """Returns the given list of words filtered by known words."""
-        if words is None:
-            words = []
-        return set(w for w in words if w in self)
+        pass
 
     def suggest(self, w):
         """Return a list of (word, confidence) spelling corrections for the given word,
         based on the probability of known words with edit distance 1-2 from the given word.
         """
-        if len(self) == 0:
-            self.load()
-        if len(w) == 1:
-            return [(w, 1.0)]  # I
-        if w in PUNCTUATION:
-            return [(w, 1.0)]  # .?!
-        if w in string.whitespace:
-            return [(w, 1.0)]  # \n
-        if w.replace(".", "").isdigit():
-            return [(w, 1.0)]  # 1.5
-        candidates = (
-            self._known([w])
-            or self._known(self._edit1(w))
-            or self._known(self._edit2(w))
-            or [w]
-        )
-        candidates = [(self.get(c, 0.0), c) for c in candidates]
-        s = float(sum(p for p, word in candidates) or 1)
-        candidates = sorted(((p / s, word) for p, word in candidates), reverse=True)
-        if w.istitle():  # Preserve capitalization
-            candidates = [(word.title(), p) for p, word in candidates]
-        else:
-            candidates = [(word, p) for p, word in candidates]
-        return candidates
+        pass

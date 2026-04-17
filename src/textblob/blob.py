@@ -54,15 +54,7 @@ basestring = (str, bytes)
 
 def _penn_to_wordnet(tag):
     """Converts a Penn corpus tag into a Wordnet tag."""
-    if tag in ("NN", "NNS", "NNP", "NNPS"):
-        return _wordnet.NOUN
-    if tag in ("JJ", "JJR", "JJS"):
-        return _wordnet.ADJ
-    if tag in ("VB", "VBD", "VBG", "VBN", "VBP", "VBZ"):
-        return _wordnet.VERB
-    if tag in ("RB", "RBR", "RBS"):
-        return _wordnet.ADV
-    return None
+    pass
 
 
 class Word(str):
@@ -93,7 +85,7 @@ class Word(str):
 
     def pluralize(self):
         """Return the plural version of the word as a string."""
-        return Word(_pluralize(self.string))
+        pass
 
     def spellcheck(self):
         """Return a list of (word, confidence) tuples of spelling corrections.
@@ -104,7 +96,7 @@ class Word(str):
 
         .. versionadded:: 0.6.0
         """
-        return suggest(self.string)
+        pass
 
     def correct(self):
         """Correct the spelling of the word. Returns the word with the highest
@@ -112,13 +104,13 @@ class Word(str):
 
         .. versionadded:: 0.6.0
         """
-        return Word(self.spellcheck()[0][0])
+        pass
 
     @cached_property
     @requires_nltk_corpus
     def lemma(self):
         """Return the lemma of this word using Wordnet's morphy function."""
-        return self.lemmatize(pos=self.pos_tag)
+        pass
 
     @requires_nltk_corpus
     def lemmatize(self, pos=None):
@@ -129,14 +121,7 @@ class Word(str):
 
         .. versionadded:: 0.8.1
         """
-        if pos is None:
-            tag = _wordnet.NOUN
-        elif pos in _wordnet._FILEMAP.keys():
-            tag = pos
-        else:
-            tag = _penn_to_wordnet(pos)
-        lemmatizer = nltk.stem.WordNetLemmatizer()
-        return lemmatizer.lemmatize(self.string, tag)
+        pass
 
     PorterStemmer = nltk.stem.PorterStemmer()
     LancasterStemmer = nltk.stem.LancasterStemmer()
@@ -149,7 +134,7 @@ class Word(str):
 
         .. versionadded:: 0.12.0
         """
-        return stemmer.stem(self.string)
+        pass
 
     @cached_property
     def synsets(self):
@@ -159,7 +144,7 @@ class Word(str):
 
         .. versionadded:: 0.7.0
         """
-        return self.get_synsets(pos=None)
+        pass
 
     @cached_property
     def definitions(self):
@@ -168,7 +153,7 @@ class Word(str):
 
         .. versionadded:: 0.7.0
         """
-        return self.define(pos=None)
+        pass
 
     def get_synsets(self, pos=None):
         """Return a list of Synset objects for this word.
@@ -180,7 +165,7 @@ class Word(str):
 
         .. versionadded:: 0.7.0
         """
-        return _wordnet.synsets(self.string, pos)
+        pass
 
     def define(self, pos=None):
         """Return a list of definitions for this word. Each definition
@@ -192,7 +177,7 @@ class Word(str):
 
         .. versionadded:: 0.7.0
         """
-        return [syn.definition() for syn in self.get_synsets(pos=pos)]
+        pass
 
 
 class WordList(list):
@@ -274,15 +259,15 @@ class WordList(list):
 
     def pluralize(self):
         """Return the plural version of each word in this WordList."""
-        return self.__class__([word.pluralize() for word in self])
+        pass
 
     def lemmatize(self):
         """Return the lemma of each word in this WordList."""
-        return self.__class__([word.lemmatize() for word in self])
+        pass
 
     def stem(self, *args, **kwargs):
         """Return the stem for each word in this WordList."""
-        return self.__class__([word.stem(*args, **kwargs) for word in self])
+        pass
 
 
 def _validated_param(obj, name, base_class, default, base_class_name=None):
@@ -294,38 +279,14 @@ def _validated_param(obj, name, base_class, default, base_class_name=None):
     :param base_class: The class that obj must inherit from.
     :param default: The default object to fall back upon if obj is None.
     """
-    base_class_name = base_class_name if base_class_name else base_class.__name__
-    if obj is not None and not isinstance(obj, base_class):
-        raise ValueError(f"{name} must be an instance of {base_class_name}")
-    return obj or default
+    pass
 
 
 def _initialize_models(
     obj, tokenizer, pos_tagger, np_extractor, analyzer, parser, classifier
 ):
     """Common initialization between BaseBlob and Blobber classes."""
-    # tokenizer may be a textblob or an NLTK tokenizer
-    obj.tokenizer = _validated_param(
-        tokenizer,
-        "tokenizer",
-        base_class=(BaseTokenizer, nltk.tokenize.api.TokenizerI),  # pyright: ignore
-        default=BaseBlob.tokenizer,
-        base_class_name="BaseTokenizer",
-    )
-    obj.np_extractor = _validated_param(
-        np_extractor,
-        "np_extractor",
-        base_class=BaseNPExtractor,
-        default=BaseBlob.np_extractor,
-    )
-    obj.pos_tagger = _validated_param(
-        pos_tagger, "pos_tagger", BaseTagger, BaseBlob.pos_tagger
-    )
-    obj.analyzer = _validated_param(
-        analyzer, "analyzer", BaseSentimentAnalyzer, BaseBlob.analyzer
-    )
-    obj.parser = _validated_param(parser, "parser", BaseParser, BaseBlob.parser)
-    obj.classifier = classifier
+    pass
 
 
 def _word_tokens_from_tokenizer(text, tokenizer):
@@ -413,7 +374,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
         """Return a list of tokens, using this blob's tokenizer object
         (defaults to :class:`WordTokenizer <textblob.tokenizers.WordTokenizer>`).
         """
-        return WordList(self.tokenizer.tokenize(self.raw))
+        pass
 
     def tokenize(self, tokenizer=None):
         """Return a list of tokens, using ``tokenizer``.
@@ -437,9 +398,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
     def classify(self):
         """Classify the blob using the blob's ``classifier``."""
-        if self.classifier is None:
-            raise NameError("This blob has no classifier. Train one first!")
-        return self.classifier.classify(self.raw)
+        pass
 
     @cached_property
     def sentiment(self):
@@ -450,7 +409,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: namedtuple of the form ``Sentiment(polarity, subjectivity)``
         """
-        return self.analyzer.analyze(self.raw)
+        pass
 
     @cached_property
     def sentiment_assessments(self):
@@ -463,7 +422,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
         :rtype: namedtuple of the form ``Sentiment(polarity, subjectivity,
             assessments)``
         """
-        return self.analyzer.analyze(self.raw, keep_assessments=True)
+        pass
 
     @cached_property
     def polarity(self):
@@ -471,7 +430,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: float
         """
-        return PatternAnalyzer().analyze(self.raw)[0]
+        pass
 
     @cached_property
     def subjectivity(self):
@@ -480,18 +439,12 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: float
         """
-        return PatternAnalyzer().analyze(self.raw)[1]
+        pass
 
     @cached_property
     def noun_phrases(self):
         """Returns a list of noun phrases for this blob."""
-        return WordList(
-            [
-                phrase.strip().lower()
-                for phrase in self.np_extractor.extract(self.raw)
-                if len(phrase) > 1
-            ]
-        )
+        pass
 
     @cached_property
     def pos_tags(self):
@@ -511,37 +464,19 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: list of tuples
         """
-        if isinstance(self, TextBlob):
-            return [
-                val
-                for sublist in [s.pos_tags for s in self.sentences]
-                for val in sublist
-            ]
-        else:
-            return [
-                (Word(str(word), pos_tag=t), str(t))
-                for word, t in self.pos_tagger.tag(self)
-                if not PUNCTUATION_REGEX.match(str(t))
-            ]
+        pass
 
     tags = pos_tags
 
     @cached_property
     def word_counts(self):
         """Dictionary of word frequencies in this text."""
-        counts = defaultdict(int)
-        stripped_words = [lowerstrip(word) for word in self.words]
-        for word in stripped_words:
-            counts[word] += 1
-        return counts
+        pass
 
     @cached_property
     def np_counts(self):
         """Dictionary of noun phrase frequencies in this text."""
-        counts = defaultdict(int)
-        for phrase in self.noun_phrases:
-            counts[phrase] += 1
-        return counts
+        pass
 
     def ngrams(self, n=3):
         """Return a list of n-grams (tuples of n successive words) for this
@@ -549,12 +484,7 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: List of :class:`WordLists <WordList>`
         """
-        if n <= 0:
-            return []
-        grams = [
-            WordList(self.words[i : i + n]) for i in range(len(self.words) - n + 1)
-        ]
-        return grams
+        pass
 
     def correct(self):
         """Attempt to correct the spelling of a blob.
@@ -563,17 +493,13 @@ class BaseBlob(StringlikeMixin, BlobComparableMixin):
 
         :rtype: :class:`BaseBlob <BaseBlob>`
         """
-        # regex matches: word or punctuation or whitespace
-        tokens = nltk.tokenize.regexp_tokenize(self.raw, r"\w+|[^\w\s]|\s")
-        corrected = (Word(w).correct() for w in tokens)
-        ret = "".join(corrected)
-        return self.__class__(ret)
+        pass
 
     def _cmpkey(self):
         """Key used by ComparableMixin to implement all rich comparison
         operators.
         """
-        return self.raw
+        pass
 
     def _strkey(self):
         """Key used by StringlikeMixin to implement string methods."""
@@ -626,7 +552,7 @@ class TextBlob(BaseBlob):
     @cached_property
     def sentences(self):
         """Return list of :class:`Sentence <Sentence>` objects."""
-        return self._create_sentence_objects()
+        pass
 
     @cached_property
     def words(self):
@@ -641,12 +567,12 @@ class TextBlob(BaseBlob):
     @property
     def raw_sentences(self):
         """List of strings, the raw sentences in the blob."""
-        return [sentence.raw for sentence in self.sentences]
+        pass
 
     @property
     def serialized(self):
         """Returns a list of each sentence's dict representation."""
-        return [sentence.dict for sentence in self.sentences]
+        pass
 
     def to_json(self, *args, **kwargs):
         """Return a json representation (str) of this blob.
@@ -654,7 +580,7 @@ class TextBlob(BaseBlob):
 
         .. versionadded:: 0.5.1
         """
-        return json.dumps(self.serialized, *args, **kwargs)
+        pass
 
     @property
     def json(self):
@@ -664,33 +590,11 @@ class TextBlob(BaseBlob):
             Made ``json`` a property instead of a method to restore backwards
             compatibility that was broken after version 0.4.0.
         """
-        return self.to_json()
+        pass
 
     def _create_sentence_objects(self):
         """Returns a list of Sentence objects from the raw text."""
-        sentence_objects = []
-        sentences = sent_tokenize(self.raw)
-        char_index = 0  # Keeps track of character index within the blob
-        for sent in sentences:
-            # Compute the start and end indices of the sentence
-            # within the blob
-            start_index = self.raw.index(sent, char_index)
-            char_index += len(sent)
-            end_index = start_index + len(sent)
-            # Sentences share the same models as their parent blob
-            s = Sentence(
-                sent,
-                start_index=start_index,
-                end_index=end_index,
-                tokenizer=self.tokenizer,
-                np_extractor=self.np_extractor,
-                pos_tagger=self.pos_tagger,
-                analyzer=self.analyzer,
-                parser=self.parser,
-                classifier=self.classifier,
-            )
-            sentence_objects.append(s)
-        return sentence_objects
+        pass
 
 
 class Sentence(BaseBlob):
@@ -714,15 +618,7 @@ class Sentence(BaseBlob):
     @property
     def dict(self):
         """The dict representation of this sentence."""
-        return {
-            "raw": self.raw,
-            "start_index": self.start_index,
-            "end_index": self.end_index,
-            "stripped": self.stripped,
-            "noun_phrases": self.noun_phrases,
-            "polarity": self.polarity,
-            "subjectivity": self.subjectivity,
-        }
+        pass
 
 
 class Blobber:
